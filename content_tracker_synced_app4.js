@@ -276,7 +276,9 @@ function dayContentLines(date){
   return ids.map(id=>{
     const it = items.find(x=>x.id===id);
     if(!it) return null;
-    return {label: buildLabel(it), status: it.status};
+    const product = buildLabel(it);
+    const label = (it.hook || '').trim().toUpperCase() === 'BOF' ? 'BOF · ' + product : product;
+    return {label, status: it.status};
   }).filter(Boolean);
 }
 const STATUS_ICON = {idea:'○', girato:'●', editato:'●', pubblicato:'✓'};
