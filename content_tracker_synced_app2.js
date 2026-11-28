@@ -220,6 +220,8 @@ async function saveEditRetainer(id){
   r.brand = brand; r.videosRequired = videos; r.start = start; r.end = end;
   r.price = price; r.priceType = priceType; r.paymentMethod = paymentMethod; r.notes = notes;
 
+  r.earnAtEnd = document.getElementById('edit-ret-earn-at-end-'+id).checked;
+
   editingRetainerId = null;
   await saveRetainers();
   render();
