@@ -70,6 +70,7 @@ async function renderRetainers(){
           ${canViewUnifiedCalendar() ? `<label>Includi anche i video di <select id="edit-ret-profile-${r.id}"><option value="">Solo questo profilo</option>${profiles.filter(profile=>profile.id!==currentProfileId).map(profile=>`<option value="${escapeHtml(profile.id)}" ${profile.id===r.linkedProfileId?'selected':''}>${escapeHtml(profile.handle)}</option>`).join('')}</select></label>` : ''}
           <input type="text" id="edit-ret-notes-${r.id}" value="${escapeHtml(r.notes||'')}" placeholder="Note" style="flex:1;">
         </div>
+        <label class="form-row"><input type="checkbox" id="edit-ret-earn-at-end-${r.id}" ${r.earnAtEnd?'checked':''}> ${t('earn_at_end')}</label>
         <div class="actions">
           <button data-ret-save="${r.id}" style="background:var(--teal);color:var(--ink-2);border:none;">${t('btn_save')}</button>
           <button data-ret-cancel="${r.id}">${t('btn_cancel')}</button>
@@ -232,6 +233,10 @@ function computeEarnRange(){
   return {start, end};
 }
 
+function retainerEarningsDate(r){
+  return r.earnAtEnd ? r.end : r.start;
+}
+
 function generateEarningsSummary(){
   const {start, end} = computeEarnRange();
   const breakdownEl = document.getElementById('earn-breakdown');
@@ -246,8 +251,10 @@ function generateEarningsSummary(){
   const affInRange = affiliateEntries.filter(e => e.date >= start && e.date <= end);
   const affTotal = affInRange.reduce((s,e)=>s+e.amount, 0);
 
-  // il valore del retainer viene attribuito alla sua data di INIZIO (evita doppio conteggio nei periodi)
-  const retInRange = retainers.filter(r => r.start >= start && r.start <= end);
+  const retInRange = retainers.filter(r => {
+    const date = retainerEarningsDate(r);
+    return date >= start && date <= end;
+  });
   const retTotal = retInRange.reduce((s,r)=>{
     const val = r.priceType==='video' ? r.price*r.videosRequired : r.price;
     return s+val;
@@ -270,13 +277,13 @@ function generateEarningsSummary(){
   }
   html += '</div>';
 
-  html += `<div class="progress-block"><div class="top"><span class="t">Dettaglio retainer nel periodo (per data di inizio)</span></div>`;
+  html += `<div class="progress-block"><div class="top"><span class="t">${t('earn_dettaglio_ret')}</span></div>`;
   if(retInRange.length===0){
-    html += '<div class="empty-hint">Nessun retainer iniziato in questo periodo.</div>';
+    html += `<div class="empty-hint">${t('earn_no_ret')}</div>`;
   } else {
     html += retInRange.map(r=>{
       const val = r.priceType==='video' ? r.price*r.videosRequired : r.price;
-      return `<div class="agenda-row"><span class="tag shop">${escapeHtml(r.brand)}</span><span class="agenda-title">$${val.toLocaleString('it-IT',{maximumFractionDigits:2})} · inizio ${formatDateItalian(r.start)}</span></div>`;
+      return `<div class="agenda-row"><span class="tag shop">${escapeHtml(r.brand)}</span><span class="agenda-title">$${val.toLocaleString('it-IT',{maximumFractionDigits:2})} · ${formatDateItalian(retainerEarningsDate(r))}</span></div>`;
     }).join('');
   }
   html += '</div>';
