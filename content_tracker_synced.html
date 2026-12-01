@@ -755,7 +755,25 @@
 
   <!-- RETAINER -->
   <div class="panel" id="panel-retainer">
-    <div class="page-header"><div><h1 class="page-title" data-i18n="tab_retainer">Retainer</h1><p class="page-subtitle">Contratti attivi con i brand</p></div></div>
+    <div class="page-header"><div><h1 class="page-title" data-i18n="tab_retainer">Retainer</h1><p class="page-subtitle">Contratti del profilo, anche conclusi</p></div></div>
+
+    <div class="form-row">
+      <label for="ret-month-filter">Mese del guadagno</label>
+      <select id="ret-month-filter"><option value="">Tutti i mesi</option></select>
+    </div>
+    <div id="retainer-list"></div>
+
+    <div class="stat-row" id="retainer-summary" style="grid-template-columns:repeat(4,1fr);">
+      <div class="stat-card"><div class="num" id="ret-sum-earn" style="color:var(--amber-strong);">$0</div><div class="lbl" data-i18n="ret_summary_earn">Guadagno totale contratti</div></div>
+      <div class="stat-card"><div class="num" id="ret-sum-total">0</div><div class="lbl" data-i18n="ret_summary_total">Retainer presi</div></div>
+      <div class="stat-card"><div class="num" id="ret-sum-progress" style="color:var(--teal);">0</div><div class="lbl" data-i18n="ret_summary_progress">In corso</div></div>
+      <div class="stat-card"><div class="num" id="ret-sum-done" style="color:var(--red);">0</div><div class="lbl" data-i18n="ret_summary_done">Terminati</div></div>
+    </div>
+
+    <div class="progress-block">
+      <div class="top"><span class="t" data-i18n="ret_timeline_title">Calendario retainer per mese</span></div>
+      <div id="retainer-timeline" style="overflow-x:auto;margin-top:10px;"></div>
+    </div>
 
     <div class="add-form">
       <h3 data-i18n="ret_new">Nuovo retainer</h3>
@@ -787,20 +805,6 @@
         <button class="btn" id="add-retainer-btn" data-i18n="ret_aggiungi">Aggiungi retainer</button>
       </div>
     </div>
-
-    <div class="stat-row" id="retainer-summary" style="grid-template-columns:repeat(4,1fr);">
-      <div class="stat-card"><div class="num" id="ret-sum-earn" style="color:var(--amber-strong);">$0</div><div class="lbl" data-i18n="ret_summary_earn">Guadagno totale contratti</div></div>
-      <div class="stat-card"><div class="num" id="ret-sum-total">0</div><div class="lbl" data-i18n="ret_summary_total">Retainer presi</div></div>
-      <div class="stat-card"><div class="num" id="ret-sum-progress" style="color:var(--teal);">0</div><div class="lbl" data-i18n="ret_summary_progress">In corso</div></div>
-      <div class="stat-card"><div class="num" id="ret-sum-done" style="color:var(--red);">0</div><div class="lbl" data-i18n="ret_summary_done">Terminati</div></div>
-    </div>
-
-    <div class="progress-block">
-      <div class="top"><span class="t" data-i18n="ret_timeline_title">Calendario retainer per mese</span></div>
-      <div id="retainer-timeline" style="overflow-x:auto;margin-top:10px;"></div>
-    </div>
-
-    <div id="retainer-list"></div>
   </div>
 
   <!-- AFFILIAZIONI -->
@@ -859,10 +863,10 @@
 
 <script src="content_tracker_synced_auth.js?v=regia-stati-1"></script>
 <script src="content_tracker_synced_app1.js?v=retainer-earnings-1"></script>
-<script src="content_tracker_synced_app2.js?v=retainer-earnings-1"></script>
-<script src="content_tracker_synced_app3.js?v=guadagni-per-profilo-1"></script>
+<script src="content_tracker_synced_app2.js?v=ret-mesi-1"></script>
+<script src="content_tracker_synced_app3.js?v=ret-mesi-1"></script>
 <script src="content_tracker_synced_app4.js?v=bof-calendar-1"></script>
 <script src="content_tracker_unified.js?v=regia-stati-1"></script>
-<script src="content_tracker_synced_app5.js"></script>
+<script src="content_tracker_synced_app5.js?v=ret-mesi-1"></script>
 </body>
 </html>

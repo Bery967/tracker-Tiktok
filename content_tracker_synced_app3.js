@@ -2,10 +2,18 @@ let retainerRenderVersion = 0;
 async function renderRetainers(){
   const version = ++retainerRenderVersion;
   const container = document.getElementById('retainer-list');
-  const linkedIds = [...new Set(retainers.map(r=>r.linkedProfileId).filter(Boolean))];
+  if(!document.getElementById('panel-retainer').classList.contains('active')) return;
+  const filter=document.getElementById('ret-month-filter');
+  const months=[...new Set(retainers.map(r=>retainerEarningsDate(r)?.slice(0,7)).filter(Boolean))].sort().reverse();
+  const selected=months.includes(filter.value) ? filter.value : '';
+  filter.replaceChildren(new Option('Tutti i mesi',''),...months.map(month=>new Option(formatMonthItalian(month),month)));
+  filter.value=selected;
+  const contracts=selected ? retainers.filter(r=>retainerEarningsDate(r)?.slice(0,7)===selected) : retainers;
+  const profileAtStart=currentProfileId;
+  container.textContent='Caricamento contratti…';
+  const linkedIds = [...new Set(contracts.map(r=>r.linkedProfileId).filter(Boolean))];
   let linkedEntries = [];
   if(linkedIds.length){
-    if(!document.getElementById('panel-retainer').classList.contains('active')) return;
     try{
       const snapshots = await Promise.all(linkedIds.map(async id=>{
         const profile = profiles.find(candidate=>candidate.id===id);
@@ -26,16 +34,16 @@ async function renderRetainers(){
       }
       return;
     }
-    if(version!==retainerRenderVersion) return;
+    if(version!==retainerRenderVersion || profileAtStart!==currentProfileId) return;
   }
-  renderRetainerSummary(linkedEntries);
-  renderRetainerTimeline(linkedEntries);
-  if(retainers.length===0){
-    container.innerHTML = '<div class="empty-hint">Nessun retainer attivo. Aggiungine uno qui sopra.</div>';
+  renderRetainerSummary(linkedEntries, contracts);
+  renderRetainerTimeline(linkedEntries, contracts);
+  if(contracts.length===0){
+    container.innerHTML = '<div class="empty-hint">Nessun retainer registrato per questo profilo.</div>';
     return;
   }
   const levelRank = {critical:0, warn:1, ok:2};
-  const sorted = [...retainers].sort((a,b)=>{
+  const sorted = [...contracts].sort((a,b)=>{
     const sa = computeRetainerStats(a, linkedEntries), sb = computeRetainerStats(b, linkedEntries);
     return levelRank[sa.level] - levelRank[sb.level];
   });
@@ -143,9 +151,7 @@ async function renderRetainers(){
   });
 }
 
-document.querySelector('.tab-btn[data-tab="retainer"]').addEventListener('click', ()=>{
-  if(retainers.some(r=>r.linkedProfileId)) queueMicrotask(renderRetainers);
-});
+document.getElementById('ret-month-filter').addEventListener('change',renderRetainers);
 
 /* ---------- affiliazioni ---------- */
 document.getElementById('add-aff-btn').addEventListener('click', async ()=>{

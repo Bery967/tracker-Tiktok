@@ -308,31 +308,31 @@ function computeRetainerStats(r, linkedEntries = []){
   return {scheduled, published, remaining, totalDays, daysElapsed, daysRemaining, expectedProgress, actualProgress, level, label, phase, phaseLabel, contractValue};
 }
 
-function renderRetainerSummary(linkedEntries){
-  const totalEarn = retainers.reduce((sum,r)=>{
+function renderRetainerSummary(linkedEntries, contracts){
+  const totalEarn = contracts.reduce((sum,r)=>{
     const val = r.priceType==='video' ? r.price * r.videosRequired : r.price;
     return sum + val;
   }, 0);
   let inCorso = 0, terminati = 0;
-  retainers.forEach(r=>{
+  contracts.forEach(r=>{
     const s = computeRetainerStats(r, linkedEntries);
     if(s.phase==='completato' || s.phase==='scaduto') terminati++;
     else inCorso++;
   });
   document.getElementById('ret-sum-earn').textContent = '$' + totalEarn.toLocaleString('it-IT', {maximumFractionDigits:0});
-  document.getElementById('ret-sum-total').textContent = retainers.length;
+  document.getElementById('ret-sum-total').textContent = contracts.length;
   document.getElementById('ret-sum-progress').textContent = inCorso;
   document.getElementById('ret-sum-done').textContent = terminati;
 }
 
-function renderRetainerTimeline(linkedEntries){
+function renderRetainerTimeline(linkedEntries, contracts){
   const container = document.getElementById('retainer-timeline');
-  if(retainers.length===0){
+  if(contracts.length===0){
     container.innerHTML = '<div class="empty-hint">' + t('ret_add_first') + '</div>';
     return;
   }
   let minDate=null, maxDate=null;
-  retainers.forEach(r=>{
+  contracts.forEach(r=>{
     const s = new Date(r.start), e = new Date(r.end);
     if(!minDate || s<minDate) minDate=s;
     if(!maxDate || e>maxDate) maxDate=e;
@@ -345,7 +345,7 @@ function renderRetainerTimeline(linkedEntries){
     cur = addMonths(cur,1);
   }
 
-  const sortedRetainers = [...retainers].sort((a,b)=> a.start.localeCompare(b.start));
+  const sortedRetainers = [...contracts].sort((a,b)=> a.start.localeCompare(b.start));
 
   let html = '<table class="ret-timeline-table"><thead><tr><th class="brand-col" style="text-align:left;">Marca</th>';
   months.forEach(mo=> html += `<th>${MONTH_LABELS[mo.m].slice(0,3)} '${String(mo.y).slice(2)}</th>`);

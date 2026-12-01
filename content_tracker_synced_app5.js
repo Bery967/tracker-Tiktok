@@ -396,6 +396,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('panel-'+btn.getAttribute('data-tab')).classList.add('active');
+    if(btn.getAttribute('data-tab')==='retainer') renderRetainers();
     if(btn.getAttribute('data-tab')==='calendario') renderCalendar();
     if(btn.getAttribute('data-tab')==='unified') refreshUnifiedCalendar();
   });
