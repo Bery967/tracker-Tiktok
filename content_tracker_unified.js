@@ -1,4 +1,3 @@
-/* Read-only planning across profiles. No content or assignment is written here. */
 function unifiedBuildEntries(snapshots){
   return snapshots.flatMap(snapshot=>{
     const datesByItem = new Map();
@@ -30,9 +29,9 @@ function unifiedPartition(entries,start,end,today){
 function canViewUnifiedCalendar(){ return currentRole==='admin' && !isGuestMode; }
 
 const UNIFIED_TEXT = {
-  it:{title:'Regia personale',private:'Solo per te',intro:'I tuoi profili, un solo piano di lavoro. Controlla cosa girare, editare e pubblicare; apri il profilo originale per fare le modifiche.',refresh:'Aggiorna',loading:'Aggiornamento dei calendari…',error:'Non è stato possibile leggere tutti i calendari. Riprova: nessun dato è stato modificato.',updated:'Aggiornato alle',profiles:'Profili inclusi',search:'Cerca marca o nome video',phase:'Fase',all:'Tutte le fasi',idea:'Da girare',girato:'Da editare',editato:'Da pubblicare',pubblicato:'Pubblicati',today:'Oggi',day:'Giorno',week:'7 giorni',month:'Mese',previous:'Periodo precedente',next:'Periodo successivo',open:'Apri nel profilo',calendar:'Calendario',backlog:'Pipeline',empty:'Nessun video programmato',noProfiles:'Seleziona almeno un profilo.',noMatches:'Nessun contenuto con questi filtri.',overdue:'Arretrati da completare',undated:'Senza data · da pianificare',summary:'Conteggi del periodo selezionato, prima del filtro per fase. Arretrati e contenuti senza data sono elencati separatamente.',count:'video',personal:'Marca personale',unnamed:'Nome video da definire',scheduled:'Previsto per',monthHint:'Apri un giorno per vedere video e fasi dei singoli profili.'},
-  es:{title:'Mi calendario unificado',private:'Solo para ti',intro:'Tus perfiles, un solo plan de trabajo. Revisa qué grabar, editar y publicar; abre el perfil original para hacer cambios.',refresh:'Actualizar',loading:'Actualizando los calendarios…',error:'No se pudieron leer todos los calendarios. Inténtalo de nuevo: no se modificó ningún dato.',updated:'Actualizado a las',profiles:'Perfiles incluidos',search:'Buscar marca o nombre del video',phase:'Etapa',all:'Todas las etapas',idea:'Por grabar',girato:'Por editar',editato:'Por publicar',pubblicato:'Publicados',today:'Hoy',day:'Día',week:'7 días',month:'Mes',previous:'Periodo anterior',next:'Periodo siguiente',open:'Abrir en el perfil',calendar:'Calendario',backlog:'Pipeline',empty:'Ningún video programado',noProfiles:'Selecciona al menos un perfil.',noMatches:'No hay contenido con estos filtros.',overdue:'Pendientes atrasados',undated:'Sin fecha · por planificar',summary:'Conteos del periodo seleccionado, antes del filtro por etapa. Los atrasados y sin fecha aparecen por separado.',count:'videos',personal:'Marca personal',unnamed:'Nombre del video por definir',scheduled:'Previsto para',monthHint:'Abre un día para ver los videos y etapas de cada perfil.'},
-  en:{title:'My unified calendar',private:'Only for you',intro:'Your profiles, one work plan. See what to film, edit and publish; open the original profile to make changes.',refresh:'Refresh',loading:'Refreshing calendars…',error:'Could not read every calendar. Please retry: no data was changed.',updated:'Updated at',profiles:'Included profiles',search:'Search brand or video name',phase:'Stage',all:'All stages',idea:'To film',girato:'To edit',editato:'To publish',pubblicato:'Published',today:'Today',day:'Day',week:'7 days',month:'Month',previous:'Previous period',next:'Next period',open:'Open in profile',calendar:'Calendar',backlog:'Pipeline',empty:'No videos scheduled',noProfiles:'Select at least one profile.',noMatches:'No content matches these filters.',overdue:'Overdue work',undated:'Undated · to plan',summary:'Counts for the selected period, before the stage filter. Overdue and undated content is listed separately.',count:'videos',personal:'Personal brand',unnamed:'Video name to be decided',scheduled:'Scheduled for',monthHint:'Open a day to see videos and stages for each profile.'}
+  it:{saved:'Stato salvato',saving:'Salvataggio…',saveError:'Salvataggio non confermato. Aggiorna la Regia e controlla lo stato.',title:'Regia personale',private:'Solo per te',intro:'Cambia lo stato del video sulla sua scheda. La modifica si salva anche nel calendario del profilo.',refresh:'Aggiorna',loading:'Aggiornamento dei calendari…',error:'Non è stato possibile leggere tutti i calendari. Riprova: nessun dato è stato modificato.',updated:'Aggiornato alle',profiles:'Profili inclusi',search:'Cerca marca o nome video',phase:'Fase',all:'Tutte le fasi',idea:'Da girare',girato:'Da editare',editato:'Da pubblicare',pubblicato:'Pubblicati',today:'Oggi',day:'Giorno',week:'7 giorni',month:'Mese',previous:'Periodo precedente',next:'Periodo successivo',open:'Apri nel profilo',calendar:'Calendario',backlog:'Pipeline',empty:'Nessun video programmato',noProfiles:'Seleziona almeno un profilo.',noMatches:'Nessun contenuto con questi filtri.',overdue:'Arretrati da completare',undated:'Senza data · da pianificare',summary:'Conteggi del periodo selezionato, prima del filtro per fase. Arretrati e contenuti senza data sono elencati separatamente.',count:'video',personal:'Marca personale',unnamed:'Nome video da definire',scheduled:'Previsto per',monthHint:'Apri un giorno per vedere video e fasi dei singoli profili.'},
+  es:{saved:'Estado guardado',saving:'Guardando…',saveError:'No se pudo confirmar el cambio. Actualiza y comprueba el estado.',title:'Mi calendario unificado',private:'Solo para ti',intro:'Cambia el estado del vídeo en su tarjeta. El cambio se guarda también en el calendario del perfil.',refresh:'Actualizar',loading:'Actualizando los calendarios…',error:'No se pudieron leer todos los calendarios. Inténtalo de nuevo: no se modificó ningún dato.',updated:'Actualizado a las',profiles:'Perfiles incluidos',search:'Buscar marca o nombre del video',phase:'Etapa',all:'Todas las etapas',idea:'Por grabar',girato:'Por editar',editato:'Por publicar',pubblicato:'Publicados',today:'Hoy',day:'Día',week:'7 días',month:'Mes',previous:'Periodo anterior',next:'Periodo siguiente',open:'Abrir en el perfil',calendar:'Calendario',backlog:'Pipeline',empty:'Ningún video programado',noProfiles:'Selecciona al menos un perfil.',noMatches:'No hay contenido con estos filtros.',overdue:'Pendientes atrasados',undated:'Sin fecha · por planificar',summary:'Conteos del periodo seleccionado, antes del filtro por etapa. Los atrasados y sin fecha aparecen por separado.',count:'videos',personal:'Marca personal',unnamed:'Nombre del video por definir',scheduled:'Previsto para',monthHint:'Abre un día para ver los videos y etapas de cada perfil.'},
+  en:{saved:'Status saved',saving:'Saving…',saveError:'Save not confirmed. Refresh and check the status.',title:'My unified calendar',private:'Only for you',intro:'Change a video’s status on its card. The change is saved in its profile calendar.',refresh:'Refresh',loading:'Refreshing calendars…',error:'Could not read every calendar. Please retry: no data was changed.',updated:'Updated at',profiles:'Included profiles',search:'Search brand or video name',phase:'Stage',all:'All stages',idea:'To film',girato:'To edit',editato:'To publish',pubblicato:'Published',today:'Today',day:'Day',week:'7 days',month:'Month',previous:'Previous period',next:'Next period',open:'Open in profile',calendar:'Calendar',backlog:'Pipeline',empty:'No videos scheduled',noProfiles:'Select at least one profile.',noMatches:'No content matches these filters.',overdue:'Overdue work',undated:'Undated · to plan',summary:'Counts for the selected period, before the stage filter. Overdue and undated content is listed separately.',count:'videos',personal:'Personal brand',unnamed:'Video name to be decided',scheduled:'Scheduled for',monthHint:'Open a day to see videos and stages for each profile.'}
 };
 const UNIFIED_STATUS = {
   idea:{color:'#77736d',bg:'#f0efec',text:'#595650'},
@@ -41,7 +40,7 @@ const UNIFIED_STATUS = {
   pubblicato:{color:'#ce5050',bg:'#fbe9e9',text:'#9c3434'}
 };
 const UNIFIED_COLORS = ['#2a78d6','#8b56b9','#198178','#b66328','#ad4774'];
-let unifiedState = {snapshots:[], selected:null, anchor:null, view:'week', phase:'all', search:'',updated:null,error:false,loading:false,request:0};
+let unifiedState = {snapshots:[], selected:null, anchor:null, view:'week', phase:'all', search:'',updated:null,error:false,loading:false,saving:false,feedback:null,request:0};
 
 function unifiedText(key){ return (UNIFIED_TEXT[currentLang]||UNIFIED_TEXT.it)[key]; }
 function unifiedLocale(){ return ({it:'it-IT',es:'es-ES',en:'en-GB'})[currentLang]||'it-IT'; }
@@ -61,6 +60,7 @@ function unifiedStyle(entry){ const s=UNIFIED_STATUS[entry.status]||UNIFIED_STAT
 async function refreshUnifiedCalendar(){
   const root=document.getElementById('unified-root');
   if(!canViewUnifiedCalendar()){ unifiedState.request++; unifiedState.snapshots=[]; root.replaceChildren(); return; }
+  if(unifiedState.saving) return;
   const request=++unifiedState.request;
   unifiedState.loading=true; unifiedState.error=false; renderUnifiedCalendar();
   try{
@@ -85,11 +85,44 @@ async function refreshUnifiedCalendar(){
   finally{ if(request===unifiedState.request){ unifiedState.loading=false; renderUnifiedCalendar(); } }
 }
 
+async function unifiedChangeStatus(profileId,itemId,previous,status){
+  if(!canViewUnifiedCalendar() || !profiles.some(p=>p.id===profileId) || !STATUSES.includes(status) ||
+     previous===status || unifiedState.saving || unifiedState.loading) return;
+  unifiedState.saving=true;
+  renderUnifiedCalendar();
+  try{
+    const key='content-items::'+profileId;
+    const record=await window.storage.get(key);
+    const latest=JSON.parse(record.value);
+    const item=latest.find(candidate=>candidate.id===itemId);
+    if(!item || !canViewUnifiedCalendar()) throw new Error('Item unavailable');
+    if(item.status!==status){
+      if(item.status!==previous) throw new Error('Status changed');
+      applyItemStatus(item,status);
+      if(!await window.storage.replaceIfCurrent(key,JSON.stringify(latest),record.revision)) throw new Error('Profile changed');
+    }
+    const snapshot=unifiedState.snapshots.find(s=>s.profile.id===profileId);
+    if(snapshot) snapshot.items=latest;
+    if(currentProfileId===profileId){
+      items=latest;
+      render();
+    }
+    unifiedState.feedback='saved';
+  }catch(error){
+    unifiedState.feedback='saveError';
+  }finally{
+    unifiedState.saving=false;
+    await refreshUnifiedCalendar();
+  }
+}
+
 function unifiedEntryHtml(entry,showContext=false){
   const label=entry.type==='personal' ? unifiedText('personal') : [entry.brand,entry.suppType].filter(Boolean).join(' — ')||'Shop';
   return `<article class="unified-entry" style="${unifiedStyle(entry)}">
     ${showContext?`<div class="unified-account">${escapeHtml(entry.handle)}${entry.date?' · '+escapeHtml(unifiedFormat(entry.date,true)):''}</div>`:''}
-    <span class="unified-status">${escapeHtml(unifiedText(entry.status)||entry.status)}</span>
+    <select class="unified-status" data-status-profile="${escapeHtml(entry.profileId)}" data-status-item="${escapeHtml(entry.id)}" data-current-status="${escapeHtml(entry.status)}" aria-label="${escapeHtml([unifiedText('phase'),entry.handle,label,entry.hook].filter(Boolean).join(' · '))}" ${unifiedState.saving||unifiedState.loading||unifiedState.error?'disabled':''}>
+      ${STATUSES.map(status=>`<option value="${status}" ${entry.status===status?'selected':''}>${escapeHtml(t('status_'+status))}</option>`).join('')}
+    </select>
     <strong>${escapeHtml(label)}</strong>
     <p>${escapeHtml(entry.hook||unifiedText('unnamed'))}</p>
     <button type="button" data-unified-open="${escapeHtml(entry.profileId)}" data-unified-date="${entry.date||''}" data-unified-item="${escapeHtml(entry.id)}">${escapeHtml(unifiedText('open'))} ↗</button>
@@ -107,7 +140,7 @@ function renderUnifiedCalendar(){
   const phaseFilter=e=>state.phase==='all'||e.status===state.phase;
   const period=groups.period.filter(phaseFilter), overdue=groups.overdue.filter(phaseFilter), undated=groups.undated.filter(phaseFilter);
   const periodTitle=state.view==='month' ? unifiedDate(range.start).toLocaleDateString(unifiedLocale(),{month:'long',year:'numeric'}) : unifiedFormat(range.start,true)+(range.end!==range.start?' – '+unifiedFormat(range.end,true):'');
-  root.innerHTML=`<div class="unified-header"><div><span class="unified-private">${unifiedText('private')}</span><h1>${unifiedText('title')}</h1><p>${unifiedText('intro')}</p><div class="unified-updated" role="status">${state.updated?unifiedText('updated')+' '+state.updated.toLocaleTimeString(unifiedLocale(),{hour:'2-digit',minute:'2-digit'}):''}</div></div><button type="button" class="btn ghost small" id="unified-refresh" ${state.loading?'disabled':''}>↻ ${unifiedText('refresh')}</button></div>
+  root.innerHTML=`<div class="unified-header"><div><span class="unified-private">${unifiedText('private')}</span><h1>${unifiedText('title')}</h1><p>${unifiedText('intro')}</p><div class="unified-updated" role="status">${state.saving?unifiedText('saving'):state.feedback?unifiedText(state.feedback):state.updated?unifiedText('updated')+' '+state.updated.toLocaleTimeString(unifiedLocale(),{hour:'2-digit',minute:'2-digit'}):''}</div></div><button type="button" class="btn ghost small" id="unified-refresh" ${state.loading?'disabled':''}>↻ ${unifiedText('refresh')}</button></div>
     <div class="unified-controls"><label>${unifiedText('phase')} <select id="unified-phase"><option value="all">${unifiedText('all')}</option>${STATUSES.map(s=>`<option value="${s}" ${state.phase===s?'selected':''}>${unifiedText(s)}</option>`).join('')}</select></label><input type="search" id="unified-search" value="${escapeHtml(state.search)}" placeholder="${unifiedText('search')}" aria-label="${unifiedText('search')}"></div>
     <div class="unified-profiles" role="group" aria-label="${unifiedText('profiles')}">${state.snapshots.map(s=>`<label class="unified-profile-choice" style="--profile-color:${unifiedColor(s.profile.id)}"><input type="checkbox" data-unified-profile="${escapeHtml(s.profile.id)}" ${state.selected?.has(s.profile.id)?'checked':''}><span class="unified-profile-dot"></span>${escapeHtml(s.profile.handle)}</label>`).join('')}</div>
     ${state.loading?`<div class="unified-loading" role="status">${unifiedText('loading')}</div>`:''}
@@ -145,7 +178,8 @@ function unifiedMonthHtml(entries,selected,range,today){
 }
 
 function unifiedBindControls(root){
-  root.querySelector('#unified-refresh').addEventListener('click',refreshUnifiedCalendar);
+  root.querySelectorAll('[data-status-item]').forEach(select=>select.addEventListener('change',()=>unifiedChangeStatus(select.dataset.statusProfile,select.dataset.statusItem,select.dataset.currentStatus,select.value)));
+  root.querySelector('#unified-refresh').addEventListener('click',()=>{unifiedState.feedback=null;refreshUnifiedCalendar();});
   root.querySelector('#unified-phase').addEventListener('change',e=>{unifiedState.phase=e.target.value;renderUnifiedCalendar();});
   root.querySelector('#unified-search').addEventListener('input',e=>{const start=e.target.selectionStart;unifiedState.search=e.target.value;renderUnifiedCalendar();const input=root.querySelector('#unified-search');input.focus();if(start!==null)input.setSelectionRange(start,start);});
   root.querySelectorAll('[data-unified-profile]').forEach(input=>input.addEventListener('change',()=>{const id=input.dataset.unifiedProfile;if(input.checked)unifiedState.selected.add(id);else unifiedState.selected.delete(id);renderUnifiedCalendar();}));

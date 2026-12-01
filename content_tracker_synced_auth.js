@@ -198,14 +198,27 @@ window.storage = {
     const token = await getValidAccessToken();
     if(!token) return null;
     try{
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/storage?key=eq.${encodeURIComponent(key)}&select=value`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/storage?key=eq.${encodeURIComponent(key)}&select=value,updated_at`, {
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
       });
       if(!res.ok) return null;
       const data = await res.json();
       if(!data || data.length===0) return null;
-      return { key, value: data[0].value };
+      return { key, value: data[0].value, revision: data[0].updated_at };
     }catch(e){ console.error('storage.get error', e); return null; }
+  },
+  async replaceIfCurrent(key, value, revision){
+    if(isGuestMode || revision === undefined) throw new Error('Missing storage revision');
+    const token = await getValidAccessToken();
+    if(!token) throw new Error('Session expired');
+    const query = new URLSearchParams({key:'eq.'+key, updated_at:revision === null ? 'is.null' : 'eq.'+revision, select:'key'});
+    const response = await fetch(SUPABASE_URL+'/rest/v1/storage?'+query, {
+      method:'PATCH',
+      headers:{apikey:SUPABASE_ANON_KEY, Authorization:'Bearer '+token, 'Content-Type':'application/json', Prefer:'return=representation'},
+      body:JSON.stringify({value, updated_at:new Date().toISOString()})
+    });
+    if(!response.ok) throw new Error('Storage update failed');
+    return (await response.json()).length === 1;
   },
   async set(key, value){
     if(isGuestMode) return demoStorage.set(key, value);

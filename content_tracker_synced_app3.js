@@ -403,22 +403,23 @@ document.addEventListener('click', (e)=>{
   }
 });
 
+function applyItemStatus(it, status){
+  it.status = status;
+  it.statusUpdatedAt = Date.now();
+  if(status === 'girato'){
+    it.giratoDate = dkey(new Date());
+    // se si torna indietro da editato, l'editing non conta più nel conteggio dell'editor
+    it.editatoDate = null;
+    it.editatoViaTransition = false;
+  }
+  if(status === 'editato'){
+    it.editatoDate = dkey(new Date());
+    it.editatoViaTransition = true; // vero passaggio girato->editato, conta nel conteggio editor
+  }
+}
 function setStatus(id, status){
   const it = items.find(i=>i.id===id);
-  if(it){
-    it.status = status;
-    it.statusUpdatedAt = Date.now();
-    if(status === 'girato'){
-      it.giratoDate = dkey(new Date());
-      // se si torna indietro da editato, l'editing non conta più nel conteggio dell'editor
-      it.editatoDate = null;
-      it.editatoViaTransition = false;
-    }
-    if(status === 'editato'){
-      it.editatoDate = dkey(new Date());
-      it.editatoViaTransition = true; // vero passaggio girato->editato, conta nel conteggio editor
-    }
-  }
+  if(it) applyItemStatus(it, status);
   saveItems(); render();
 }
 function deleteItem(id){
