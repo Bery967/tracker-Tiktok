@@ -239,24 +239,59 @@ function retainerEarningsDate(r){
 
 let earningsRequest=0;
 
-async function readSummaryAffiliates(){
-  const activeProfile=profiles.find(profile=>profile.id===currentProfileId);
+async function readEarningsProfiles(){
   if(!canViewUnifiedCalendar()){
-    return affiliateEntries.map(entry=>({...entry,profileHandle:activeProfile?.handle||''}));
+    const profile=profiles.find(p=>p.id===currentProfileId);
+    return [{handle:profile?.handle||'', affiliates:affiliateEntries, retainers}];
   }
   const token=await getValidAccessToken();
   if(!token) throw new Error('Session expired');
-  const groups=await Promise.all(profiles.map(async profile=>{
-    const params=new URLSearchParams({key:'eq.affiliate-entries::'+profile.id,select:'value'});
+  async function readEntries(key){
+    const params=new URLSearchParams({key:'eq.'+key,select:'value'});
     const response=await fetch(SUPABASE_URL+'/rest/v1/storage?'+params,{
       headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token}
     });
-    if(!response.ok) throw new Error('Affiliate data unavailable');
+    if(!response.ok) throw new Error('Earnings unavailable');
     const rows=await response.json();
     const entries=rows.length ? JSON.parse(rows[0].value) : [];
-    return entries.map(entry=>({...entry,profileHandle:profile.handle}));
+    if(!Array.isArray(entries)) throw new Error('Invalid earnings data');
+    return entries;
+  }
+  return Promise.all(profiles.map(async profile=>{
+    const [affiliates,contracts]=await Promise.all([
+      readEntries('affiliate-entries::'+profile.id),readEntries('retainers::'+profile.id)
+    ]);
+    return {handle:profile.handle,affiliates,retainers:contracts};
   }));
-  return groups.flat();
+}
+
+function groupEarnings(sources,start,end){
+  const groups=new Map();
+  function account(handle){
+    const key=handle.toLowerCase();
+    if(!groups.has(key)) groups.set(key,{handle,affiliateCents:0,retainerCents:0,lines:[]});
+    return groups.get(key);
+  }
+  for(const source of sources) account(source.handle);
+  for(const source of sources){
+    for(const entry of source.affiliates){
+      if(!entry.date || entry.date<start || entry.date>end) continue;
+      const note=String(entry.notes||'').trim();
+      const group=account(/^@[A-Za-z0-9._]+$/.test(note)?note:source.handle);
+      const cents=Math.round(Number(entry.amount)*100);
+      group.affiliateCents+=cents;
+      group.lines.push({type:'aff',date:entry.date,cents,note});
+    }
+    for(const contract of source.retainers){
+      const date=retainerEarningsDate(contract);
+      if(!date || date<start || date>end) continue;
+      const cents=Math.round(Number(contract.price)*100)*(contract.priceType==='video'?contract.videosRequired:1);
+      const group=account(source.handle);
+      group.retainerCents+=cents;
+      group.lines.push({type:'ret',date,cents,brand:contract.brand,note:contract.notes,linkedId:contract.linkedProfileId});
+    }
+  }
+  return [...groups.values()];
 }
 
 async function generateEarningsSummary(){
@@ -277,62 +312,38 @@ async function generateEarningsSummary(){
   const stillCurrent=()=>request===earningsRequest && activeId===currentProfileId && ownerView===canViewUnifiedCalendar();
   for(const id of ['earn-aff-total','earn-ret-total','earn-grand-total']) document.getElementById(id).textContent='…';
   breakdownEl.textContent='';
-  let allAffiliates;
+  let sources;
   try{
-    allAffiliates=await readSummaryAffiliates();
+    sources=await readEarningsProfiles();
   }catch(error){
     if(stillCurrent()){
-      breakdownEl.textContent='Impossibile leggere le affiliazioni. Riapri il riepilogo per riprovare.';
+      breakdownEl.textContent='Impossibile leggere tutti i guadagni. Riapri il riepilogo per riprovare.';
       for(const id of ['earn-aff-total','earn-ret-total','earn-grand-total']) document.getElementById(id).textContent='—';
     }
     return;
   }
   if(!stillCurrent()) return;
-  const affInRange = allAffiliates.filter(e => e.date >= start && e.date <= end);
-  const affTotal = affInRange.reduce((s,e)=>s+Number(e.amount), 0);
+  const groups=groupEarnings(sources,start,end);
+  const money=cents=>'$'+(cents/100).toLocaleString('it-IT',{maximumFractionDigits:2});
+  const affiliateCents=groups.reduce((sum,g)=>sum+g.affiliateCents,0);
+  const retainerCents=groups.reduce((sum,g)=>sum+g.retainerCents,0);
+  document.getElementById('earn-aff-total').textContent=money(affiliateCents);
+  document.getElementById('earn-ret-total').textContent=money(retainerCents);
+  document.getElementById('earn-grand-total').textContent=money(affiliateCents+retainerCents);
 
-  const retInRange = retainers.filter(r => {
-    const date = retainerEarningsDate(r);
-    return date >= start && date <= end;
-  });
-  const retTotal = retInRange.reduce((s,r)=>{
-    const val = r.priceType==='video' ? r.price*r.videosRequired : r.price;
-    return s+val;
-  }, 0);
-
-  const grandTotal = affTotal + retTotal;
-
-  document.getElementById('earn-aff-total').textContent = '$'+affTotal.toLocaleString('it-IT',{maximumFractionDigits:2});
-  document.getElementById('earn-ret-total').textContent = '$'+retTotal.toLocaleString('it-IT',{maximumFractionDigits:2});
-  document.getElementById('earn-grand-total').textContent = '$'+grandTotal.toLocaleString('it-IT',{maximumFractionDigits:2});
-
-  let html = '';
-  html += `<div class="progress-block"><div class="top"><span class="t">Affiliazioni nel periodo${ownerView?' · tutti i profili':''}</span></div>`;
-  if(affInRange.length===0){
-    html += '<div class="empty-hint">Nessuna voce affiliazioni in questo periodo.</div>';
-  } else {
-    html += affInRange.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>{
-      const note=String(e.notes||'').trim();
-      // Historical entries sometimes identify the earning account solely in the note.
-      const account=/^@[A-Za-z0-9._]+$/.test(note) ? note : e.profileHandle;
-      const details=note ? `<span class="agenda-title">Nota · ${escapeHtml(note)}</span>` : '';
-      return `<div class="agenda-row"><span class="tag personal">${escapeHtml(formatMonthItalian(e.monthLabel))}</span><strong>${escapeHtml(account)}</strong><span class="agenda-title">$${Number(e.amount).toLocaleString('it-IT',{maximumFractionDigits:2})}</span>${details}</div>`;
+  breakdownEl.innerHTML=groups.map(group=>{
+    const rows=group.lines.sort((a,b)=>b.date.localeCompare(a.date)).map(line=>{
+      const affiliate=line.type==='aff';
+      const linked=ownerView && line.linkedId && profiles.find(p=>p.id===line.linkedId);
+      const details=[affiliate?formatMonthItalian(line.date.slice(0,7)):formatDateItalian(line.date),
+        line.brand,linked?'Video anche su '+linked.handle:'',line.note?'Nota · '+line.note:''].filter(Boolean);
+      return `<div class="agenda-row"><span class="tag ${affiliate?'personal':'shop'}">${affiliate?'Affiliazione':'Retainer'}</span>
+        <span class="agenda-title">${escapeHtml(details.join(' · '))}</span><strong>${money(line.cents)}</strong></div>`;
     }).join('');
-  }
-  html += '</div>';
-
-  html += `<div class="progress-block"><div class="top"><span class="t">${t('earn_dettaglio_ret')} · ${escapeHtml(profiles.find(p=>p.id===activeId)?.handle||'')}</span></div>`;
-  if(retInRange.length===0){
-    html += `<div class="empty-hint">${t('earn_no_ret')}</div>`;
-  } else {
-    html += retInRange.map(r=>{
-      const val = r.priceType==='video' ? r.price*r.videosRequired : r.price;
-      return `<div class="agenda-row"><span class="tag shop">${escapeHtml(r.brand)}</span><span class="agenda-title">$${val.toLocaleString('it-IT',{maximumFractionDigits:2})} · ${formatDateItalian(retainerEarningsDate(r))}</span></div>`;
-    }).join('');
-  }
-  html += '</div>';
-
-  breakdownEl.innerHTML = html;
+    return `<section class="progress-block"><div class="top"><strong>${escapeHtml(group.handle)}</strong>
+      <strong>Totale ${money(group.affiliateCents+group.retainerCents)}</strong></div>
+      <p>Affiliazioni ${money(group.affiliateCents)} · Retainer ${money(group.retainerCents)}</p>${rows}</section>`;
+  }).join('');
 }
 
 document.querySelector('.tab-btn[data-tab="guadagni"]').addEventListener('click',()=>queueMicrotask(generateEarningsSummary));
