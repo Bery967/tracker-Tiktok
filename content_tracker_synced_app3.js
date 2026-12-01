@@ -237,7 +237,31 @@ function retainerEarningsDate(r){
   return r.earnAtEnd ? r.end : r.start;
 }
 
-function generateEarningsSummary(){
+let earningsRequest=0;
+
+async function readSummaryAffiliates(){
+  const activeProfile=profiles.find(profile=>profile.id===currentProfileId);
+  if(!canViewUnifiedCalendar()){
+    return affiliateEntries.map(entry=>({...entry,profileHandle:activeProfile?.handle||''}));
+  }
+  const token=await getValidAccessToken();
+  if(!token) throw new Error('Session expired');
+  const groups=await Promise.all(profiles.map(async profile=>{
+    const params=new URLSearchParams({key:'eq.affiliate-entries::'+profile.id,select:'value'});
+    const response=await fetch(SUPABASE_URL+'/rest/v1/storage?'+params,{
+      headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token}
+    });
+    if(!response.ok) throw new Error('Affiliate data unavailable');
+    const rows=await response.json();
+    const entries=rows.length ? JSON.parse(rows[0].value) : [];
+    return entries.map(entry=>({...entry,profileHandle:profile.handle}));
+  }));
+  return groups.flat();
+}
+
+async function generateEarningsSummary(){
+  const request=++earningsRequest;
+  if(!document.getElementById('panel-guadagni').classList.contains('active')) return;
   const {start, end} = computeEarnRange();
   const breakdownEl = document.getElementById('earn-breakdown');
   if(!start || !end){
@@ -248,8 +272,24 @@ function generateEarningsSummary(){
     return;
   }
 
-  const affInRange = affiliateEntries.filter(e => e.date >= start && e.date <= end);
-  const affTotal = affInRange.reduce((s,e)=>s+e.amount, 0);
+  const ownerView=canViewUnifiedCalendar();
+  const activeId=currentProfileId;
+  const stillCurrent=()=>request===earningsRequest && activeId===currentProfileId && ownerView===canViewUnifiedCalendar();
+  for(const id of ['earn-aff-total','earn-ret-total','earn-grand-total']) document.getElementById(id).textContent='…';
+  breakdownEl.textContent='';
+  let allAffiliates;
+  try{
+    allAffiliates=await readSummaryAffiliates();
+  }catch(error){
+    if(stillCurrent()){
+      breakdownEl.textContent='Impossibile leggere le affiliazioni. Riapri il riepilogo per riprovare.';
+      for(const id of ['earn-aff-total','earn-ret-total','earn-grand-total']) document.getElementById(id).textContent='—';
+    }
+    return;
+  }
+  if(!stillCurrent()) return;
+  const affInRange = allAffiliates.filter(e => e.date >= start && e.date <= end);
+  const affTotal = affInRange.reduce((s,e)=>s+Number(e.amount), 0);
 
   const retInRange = retainers.filter(r => {
     const date = retainerEarningsDate(r);
@@ -262,22 +302,26 @@ function generateEarningsSummary(){
 
   const grandTotal = affTotal + retTotal;
 
-  document.getElementById('earn-aff-total').textContent = '$'+affTotal.toLocaleString('it-IT',{maximumFractionDigits:0});
-  document.getElementById('earn-ret-total').textContent = '$'+retTotal.toLocaleString('it-IT',{maximumFractionDigits:0});
-  document.getElementById('earn-grand-total').textContent = '$'+grandTotal.toLocaleString('it-IT',{maximumFractionDigits:0});
+  document.getElementById('earn-aff-total').textContent = '$'+affTotal.toLocaleString('it-IT',{maximumFractionDigits:2});
+  document.getElementById('earn-ret-total').textContent = '$'+retTotal.toLocaleString('it-IT',{maximumFractionDigits:2});
+  document.getElementById('earn-grand-total').textContent = '$'+grandTotal.toLocaleString('it-IT',{maximumFractionDigits:2});
 
   let html = '';
-  html += `<div class="progress-block"><div class="top"><span class="t">Dettaglio affiliazioni nel periodo</span></div>`;
+  html += `<div class="progress-block"><div class="top"><span class="t">Affiliazioni nel periodo${ownerView?' · tutti i profili':''}</span></div>`;
   if(affInRange.length===0){
     html += '<div class="empty-hint">Nessuna voce affiliazioni in questo periodo.</div>';
   } else {
-    html += affInRange.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>
-      `<div class="agenda-row"><span class="tag personal">${formatMonthItalian(e.monthLabel)}</span><span class="agenda-title">$${e.amount.toLocaleString('it-IT',{maximumFractionDigits:2})}</span></div>`
-    ).join('');
+    html += affInRange.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>{
+      const note=String(e.notes||'').trim();
+      // Historical entries sometimes identify the earning account solely in the note.
+      const account=/^@[A-Za-z0-9._]+$/.test(note) ? note : e.profileHandle;
+      const details=note ? `<span class="agenda-title">Nota · ${escapeHtml(note)}</span>` : '';
+      return `<div class="agenda-row"><span class="tag personal">${escapeHtml(formatMonthItalian(e.monthLabel))}</span><strong>${escapeHtml(account)}</strong><span class="agenda-title">$${Number(e.amount).toLocaleString('it-IT',{maximumFractionDigits:2})}</span>${details}</div>`;
+    }).join('');
   }
   html += '</div>';
 
-  html += `<div class="progress-block"><div class="top"><span class="t">${t('earn_dettaglio_ret')}</span></div>`;
+  html += `<div class="progress-block"><div class="top"><span class="t">${t('earn_dettaglio_ret')} · ${escapeHtml(profiles.find(p=>p.id===activeId)?.handle||'')}</span></div>`;
   if(retInRange.length===0){
     html += `<div class="empty-hint">${t('earn_no_ret')}</div>`;
   } else {
@@ -291,6 +335,7 @@ function generateEarningsSummary(){
   breakdownEl.innerHTML = html;
 }
 
+document.querySelector('.tab-btn[data-tab="guadagni"]').addEventListener('click',()=>queueMicrotask(generateEarningsSummary));
 document.getElementById('earn-period').addEventListener('change', ()=>{ updateEarnPeriodInputs(); generateEarningsSummary(); });
 ['earn-day','earn-week-anchor','earn-month','earn-year','earn-start','earn-end'].forEach(id=>{
   document.getElementById(id).addEventListener('change', generateEarningsSummary);
