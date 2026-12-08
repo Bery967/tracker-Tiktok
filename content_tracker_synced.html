@@ -750,7 +750,17 @@
   </div>
 
   <div class="panel owner-only" id="panel-unified" data-owner-only hidden>
+    <button id="riassetto-open" data-owner-only hidden type="button" class="btn-ghost">Sposta su un altro profilo</button>
     <div id="unified-root"></div>
+    <script type="module">
+      document.getElementById('riassetto-open').addEventListener('click', async () => {
+        if (!window.canViewUnifiedCalendar()) return;
+        try {
+          const panel = await import('./riassetto-panel.mjs');
+          await panel.openTransfer();
+        } catch (error) { window.alert('Impossibile aprire lo spostamento. ' + error.message); }
+      });
+    </script>
   </div>
 
   <!-- RETAINER -->
